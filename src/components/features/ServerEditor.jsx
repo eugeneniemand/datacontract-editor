@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../../store.js';
 import AssetServerTypeahead from './AssetServerTypeahead.jsx';
 import { mergeAssetServer } from '../../lib/mergeAssetServer.js';
+import { serverForApiVersion } from '../../lib/forApiVersion.js';
+import { applyServerDefaults } from '../../lib/applyServerDefaults.js';
+import { fetchServerDefaults } from '../../lib/serverAssetsApi.js';
 import { isSafeKey } from '../../utils/safeProperty.js';
 import { Combobox, Tooltip } from '../ui/index.js';
 import ValidatedInput from '../ui/ValidatedInput.jsx';
@@ -34,7 +37,6 @@ const typeOptions = [
     { id: 'denodo', name: 'denodo' },
     { id: 'dremio', name: 'dremio' },
     { id: 'duckdb', name: 'duckdb' },
-    { id: 'gcs', name: 'gcs' },
     { id: 'glue', name: 'glue' },
     { id: 'hive', name: 'hive' },
     { id: 'impala', name: 'impala' },
@@ -71,7 +73,9 @@ const ServerEditor = ({ serverIndex }) => {
 	const setValue = useEditorStore(useShallow((state) => state.setValue))
 	const yamlParts = useEditorStore((state) => state.yamlParts);
 	const schemaData = useEditorStore((state) => state.schemaData);
+	const apiVersion = useEditorStore((state) => state.getValue('apiVersion'));
 	const assetServersUrl = useEditorStore((state) => state.editorConfig?.assets?.serversUrl);
+	const serverDefaultsUrl = useEditorStore((state) => state.editorConfig?.assets?.serverDefaultsUrl);
 	const [showAssetTypeahead, setShowAssetTypeahead] = useState(false);
 	const closeAssetTypeahead = useCallback(() => setShowAssetTypeahead(false), []);
 
@@ -228,8 +232,29 @@ const ServerEditor = ({ serverIndex }) => {
       }
 
 			setValue('servers', updatedServers);
+      if (field === 'type' && value && serverDefaultsUrl) {
+        fillServerDefaults(value);
+      }
     } catch (error) {
       console.error('Error updating server:', error);
+    }
+  };
+
+  // Fill the empty fields of a server whose type was just picked with what the host knows for that
+  // type. The answer arrives later, so it applies to the servers as they are then, and only while
+  // this server still has that type.
+  const fillServerDefaults = async (type) => {
+    try {
+      const defaults = await fetchServerDefaults(serverDefaultsUrl, type);
+      if (Object.keys(defaults).length === 0) return;
+      const latestServers = useEditorStore.getState().getValue('servers');
+      const latestServer = latestServers?.[serverIndex];
+      if (!latestServer || latestServer.type !== type) return;
+      const updatedServers = [...latestServers];
+      updatedServers[serverIndex] = applyServerDefaults(latestServer, defaults);
+      setValue('servers', updatedServers);
+    } catch (error) {
+      console.error('Error fetching server defaults:', error);
     }
   };
 
@@ -238,7 +263,7 @@ const ServerEditor = ({ serverIndex }) => {
     const currentServer = servers?.[serverIndex];
     if (!currentServer || !suggestion?.server) return;
     const updatedServers = [...servers];
-    updatedServers[serverIndex] = mergeAssetServer(currentServer, suggestion.server);
+    updatedServers[serverIndex] = mergeAssetServer(currentServer, serverForApiVersion(suggestion.server, apiVersion));
     setValue('servers', updatedServers);
   };
 
@@ -1231,21 +1256,21 @@ const ServerEditor = ({ serverIndex }) => {
 
                 {servers[serverIndex].type === 'kinesis' && (
                   <>
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <label className="block text-xs font-medium leading-4 text-gray-900">
+                    {/* ODCS has no stream here: shown only so that an existing one can be cleared */}
+                    {servers[serverIndex].stream && (
+                      <div>
+                        <label className="block text-xs font-medium leading-4 text-gray-900 mb-1">
                           {t('server.field.stream.label')}
                         </label>
-                        <span className="text-xs leading-4 text-gray-500">{t('server.field.required')}</span>
+                        <input
+                          type="text"
+                          value={servers[serverIndex].stream || ''}
+                          onChange={(e) => updateServer('stream', e.target.value)}
+                          className="block w-full rounded-md border-0 py-1.5 pl-2 pr-3 text-gray-900 bg-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 text-xs leading-4"
+                          placeholder="my-stream"
+                        />
                       </div>
-                      <input
-                        type="text"
-                        value={servers[serverIndex].stream || ''}
-                        onChange={(e) => updateServer('stream', e.target.value)}
-                        className="block w-full rounded-md border-0 py-1.5 pl-2 pr-3 text-gray-900 bg-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 text-xs leading-4"
-                        placeholder="my-stream"
-                      />
-                    </div>
+                    )}
                     <ValidatedInput
                       name="format"
                       label={t('server.field.format.label')}

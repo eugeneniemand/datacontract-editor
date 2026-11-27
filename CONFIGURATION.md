@@ -178,8 +178,22 @@ init({
   showDelete: true,
 
   // Data
-  teams: [{ id: 'team-1', name: 'Team 1' }],
+  teams: [                           // Team picker for team.name; other team fields move behind "Override fields"
+    { id: 'sales', name: 'Sales', type: 'Domain', selectable: false },
+    { id: 'team-1', name: 'Team 1', description: 'Owns orders', type: 'Team',
+      parentId: 'sales', icon: '/icons/team-1.png' },  // id is written to team.name
+  ],
   domains: [{ id: 'domain-1', name: 'Domain 1' }],
+  customQualityChecks: [             // Offered for quality rules of type "Custom (pre-defined)"
+    { id: 'between', name: 'Value range',     // id is written to implementation.check, matched regardless of case
+      description: '${column} is between ${arguments.min} and ${arguments.max}.',
+      dimension: 'conformity', href: 'https://example.com/checks/between',
+      team: { id: 'team-1', name: 'Team 1', icon: '/icons/team-1.png' },  // owning team, shown in the picker; name and icon optional
+      arguments: [{ name: 'min', type: 'any', required: true },   // type: any, number or identifier
+                  { name: 'max', type: 'any', required: true }],
+      usesColumn: true,                                           // only works on a property
+      expectedResult: { comparator: 'mustBe', value: 0 } },       // null when each rule sets its own
+  ],
 
   // Features
   tests: { ... },

@@ -14,7 +14,9 @@ import {getValueWithPath, setOverrideStore, setValueWithPath, removeValueWithPat
 import { createAuthoritativeDefinitionsSlice } from './lib/authoritativeDefinitionsSlice.js';
 import { createAutoValuesSlice } from './lib/autoValuesSlice.js';
 import { viewSwitch } from './lib/viewSwitch.js';
+import { keepReferenceTargets } from './lib/keepReferenceTargets.js';
 import { createBrowsePanelSlice } from './components/browse/browsePanelSlice.js';
+import { createDiagramHistorySlice } from './components/diagram/diagramHistorySlice.js';
 import { registerTool, unregisterTool, clearTools } from './ai/index.js'
 import { toolTemplates, createTool, registerBuiltInTools } from './services/aiTools.js'
 import { DEFAULT_AI_CONFIG } from './config/defaults.js'
@@ -116,7 +118,7 @@ const DEFAULT_CONFIG = {
   // load lazily from `${contractsBaseUrl}/{externalId}/contracts`.
   dataProducts: null,
 
-  // Assets browse panel: { url, catalogUrl, serversUrl, assetDetailsUrlTemplate }. While the
+  // Assets browse panel: { url, catalogUrl, serversUrl, serverDefaultsUrl, assetDetailsUrlTemplate }. While the
   // document has servers, the editor POSTs { servers } to url and expects
   // [{ server, type, assets: [{ externalId, name, type, description, iconUrl,
   // physicalName, properties: [...] }] }], one entry per posted server.
@@ -129,6 +131,9 @@ const DEFAULT_CONFIG = {
   // serversUrl feeds the server typeahead: GET ?query=<text>
   // returns [{ assetExternalId, name, qualifiedName, assetType, iconUrl, server }],
   // and picking one fills the server's type and location (never an assetId).
+  // serverDefaultsUrl (optional): GET ?serverType=<type> once the user picks a
+  // server's type returns { <field>: <value> }, e.g. { host, port }, which
+  // fills the fields of that server that are still empty.
   assets: null,
 
   // Derived ("Auto") values for custom properties configured with `auto: true`: { url }.
@@ -144,8 +149,20 @@ const DEFAULT_CONFIG = {
   dataProductsUsingContract: [],
 
   // Optional lists for dropdowns (if not provided, text fields are used)
-  teams: null,         // Array of {id: string, name: string} or null
+  // Teams the contract can be assigned to. When set, the Team section shows a searchable team
+  // picker (written to team.name) and hides the other team fields behind "Override fields".
+  // [{ id, name, description?, type?, parentId?, icon?, selectable? }]: id is the value written to
+  // team.name, parentId nests an entry under another entry's id, icon is an image URL, and
+  // selectable: false shows an entry for structure (e.g. a parent domain) without letting it be picked.
+  teams: null,
   domains: null,       // Array of {id: string, name: string} or null
+
+  // The organization's custom quality checks, offered for quality rules of type "Custom (pre-defined)"
+  // (type: custom, engine: datacontract-cli). [{ id, name?, description?, dimension?, href?,
+  // arguments: [{ name, type: 'any'|'number'|'identifier', required, default? }], usesColumn,
+  // expectedResult: { comparator, value } | null }]: id is written to implementation.check and matched
+  // regardless of case; usesColumn marks checks that only work on a property. null = no list.
+  customQualityChecks: null,
 
   // Custom backend
   backend: null,
@@ -191,12 +208,18 @@ function createConfiguredStore(config) {
 			},
 			loadYaml: (newYaml) => {
 				get().setYaml(newYaml);
+				get().resetDiagramHistory();
 				set({ baselineYaml: newYaml, isDirty: false });
 				get().collectAndFetchAuthoritativeDefinitions();
 			},
 			getValue: (path) => getValueWithPath(get().yamlParts, path),
 			setValue: (path, value) => {
 				const newYamlParts = setValueWithPath(get().yamlParts, path, value);
+				set({yamlParts: newYamlParts, yaml: stringifyYaml(newYamlParts), isDirty: true})
+			},
+			setName: (path, name) => {
+				const { yamlParts } = get();
+				const newYamlParts = keepReferenceTargets(yamlParts, setValueWithPath(yamlParts, `${path}.name`, name.trim()));
 				set({yamlParts: newYamlParts, yaml: stringifyYaml(newYamlParts), isDirty: true})
 			},
 			removeValue: (path) => {
@@ -256,6 +279,7 @@ function createConfiguredStore(config) {
 				try {
 					const yamlContent = await storageBackend.loadYamlFile();
 					get().setYaml(yamlContent);
+					get().resetDiagramHistory();
 					set({ baselineYaml: yamlContent });
 					return yamlContent;
 				} catch (error) {
@@ -354,6 +378,7 @@ function createConfiguredStore(config) {
 				dataProductsUsingContract: config.dataProductsUsingContract,
 				teams: config.teams,
 				domains: config.domains,
+				customQualityChecks: config.customQualityChecks,
 				tests: config.tests,
 				customizations: config.customizations,
 				ai: config.ai,
@@ -362,6 +387,7 @@ function createConfiguredStore(config) {
 			...authoritativeDefinitionsSlice,
 			...createAutoValuesSlice(set, get),
 			...createBrowsePanelSlice(set),
+			...createDiagramHistorySlice(set, get),
 			...actions,
 		};
 	};

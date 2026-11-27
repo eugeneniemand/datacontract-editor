@@ -9,8 +9,10 @@ import { isSafeKey } from './utils/safeProperty.js';
 import { createAuthoritativeDefinitionsSlice, initialAuthoritativeDefinitionsState } from './lib/authoritativeDefinitionsSlice.js';
 import { createAutoValuesSlice } from './lib/autoValuesSlice.js';
 import { createBrowsePanelSlice } from './components/browse/browsePanelSlice.js';
+import { createDiagramHistorySlice } from './components/diagram/diagramHistorySlice.js';
 import { createTestActions } from './services/testRunner.js';
 import { viewSwitch } from './lib/viewSwitch.js';
+import { keepReferenceTargets } from './lib/keepReferenceTargets.js';
 
 // Storage backend instance - can be set via setFileStorageBackend
 let fileStorageBackend = new LocalFileStorageBackend();
@@ -123,6 +125,7 @@ export function defaultStoreConfig(set, get) {
 			try {
 				const yamlParts = Yaml.parse(newYaml);
 				set({yaml: newYaml, baselineYaml: newYaml, isDirty: false, yamlParts, yamlParseError: null, yamlParseErrorPos: null});
+				get().resetDiagramHistory();
 				get().collectAndFetchAuthoritativeDefinitions();
         // eslint-disable-next-line no-unused-vars
 			} catch(e) {
@@ -132,6 +135,11 @@ export function defaultStoreConfig(set, get) {
 		getValue: (path) => getValueWithPath(get().yamlParts, path),
 		setValue: (path, value) => {
 			const newYamlParts = setValueWithPath(get().yamlParts, path, value);
+			set({yamlParts: newYamlParts, yaml: stringifyYaml(newYamlParts), isDirty: true})
+		},
+		setName: (path, name) => {
+			const { yamlParts } = get();
+			const newYamlParts = keepReferenceTargets(yamlParts, setValueWithPath(yamlParts, `${path}.name`, name.trim()));
 			set({yamlParts: newYamlParts, yaml: stringifyYaml(newYamlParts), isDirty: true})
 		},
 		removeValue: (path) => {
@@ -232,6 +240,7 @@ export function defaultStoreConfig(set, get) {
 
 				// Set the loaded file info so subsequent saves update the same file
 				get().setYaml(yamlContent);
+				get().resetDiagramHistory();
 				set({
 					baselineYaml: yamlContent,
 					lastSaveInfo: filename ? {
@@ -317,11 +326,12 @@ export function defaultStoreConfig(set, get) {
 			showDelete: true, // Show Delete button in EMBEDDED mode
 			teams: null,
 			domains: null,
+			customQualityChecks: null,
 			tests: DEFAULT_TESTS_CONFIG,
 			ai: DEFAULT_AI_CONFIG,
 			semantics: null, // { baseUrl, pageParam, queryParam, definitionAcceptHeader, batchResolveUrl } for the semantic ontology tree API; when semantics.batchResolveUrl is set, authoritativeDefinitions are batch-fetched on load
 			dataProducts: null, // { upstreamUrl, productsUrl, contractsBaseUrl } for the data products browse panel
-			assets: null, // { url, catalogUrl, serversUrl, assetDetailsUrlTemplate } for the assets browse panel and the server typeahead
+			assets: null, // { url, catalogUrl, serversUrl, serverDefaultsUrl, assetDetailsUrlTemplate } for the assets browse panel and the server typeahead
 			autoValues: null, // { url } deriving the values of custom properties configured with `auto: true`
       managedTags: [], // [{tag: 'tag1', href: 'https://...'}, ...]
       allowUnmanagedTags: true,
@@ -335,6 +345,7 @@ export function defaultStoreConfig(set, get) {
 		...authoritativeDefinitionsSlice,
 		...createAutoValuesSlice(set, get),
 		...createBrowsePanelSlice(set),
+		...createDiagramHistorySlice(set, get),
 		...actions,
 	};
 }
@@ -422,6 +433,11 @@ useEditorStore.setState = (state) => {
 useEditorStore.getState = () => {
 	const store = overrideStore || defaultEditorStore;
 	return store.getState();
+};
+
+useEditorStore.subscribe = (listener) => {
+	const store = overrideStore || defaultEditorStore;
+	return store.subscribe(listener);
 };
 
 /**

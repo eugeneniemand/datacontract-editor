@@ -157,7 +157,17 @@
       "label": "Tags",
       "placeholder": "Add a tag..."
     },
-    "addMember": "+ Add Team Member"
+    "addMember": "+ Add Team Member",
+    "selector": {
+      "label": "Owner",
+      "placeholder": "Select a team...",
+      "search": "Search teams...",
+      "noResults": "No teams found",
+      "unknown": "This is not one of the teams you can assign. Select a team from the list.",
+      "managedHint": "Description, tags and members are taken from the selected team.",
+      "overridesPresent": "This contract sets team fields of its own, so they are shown below.",
+      "overrideFields": "Override fields"
+    }
   },
   "support": {
     "heading": "Support",
@@ -365,7 +375,11 @@
       "zoom": "Use mouse wheel to zoom",
       "shortcutsPrefix": "Press",
       "shortcutsFit": "to fit view,",
-      "shortcutsLayout": "to auto-layout"
+      "shortcutsLayout": "to auto-layout",
+      "shortcutsUndo": "to undo,",
+      "shortcutsRedo": "to redo",
+      "undoKeys": "Ctrl/Cmd+Z",
+      "redoKeys": "Ctrl/Cmd+Shift+Z"
     },
     "coach": {
       "title": "Draw a relationship",
@@ -792,6 +806,8 @@
       "businessName": "Business name",
       "qualifiedName": "Qualified name"
     },
+    "shared": "shared",
+    "sharedTooltip": "Shared property: one definition used by several concepts, so it appears under each of them",
     "linkedTo": "Linked in data contract: {{properties}}",
     "search": "Search...",
     "loading": "Loading...",
@@ -862,17 +878,18 @@
       "placeholder": "Select operator...",
       "mustBe": "Must Be (=)",
       "mustNotBe": "Must Not Be (≠)",
-      "mustBeGreaterThan": "Must Be Greater Than (>)",
-      "mustBeGreaterOrEqualTo": "Must Be Greater Or Equal (≥)",
-      "mustBeLessThan": "Must Be Less Than (<)",
-      "mustBeLessOrEqualTo": "Must Be Less Or Equal (≤)"
+      "mustBeGreaterThan": "Greater Than (>)",
+      "mustBeGreaterOrEqualTo": "Greater Or Equal (≥)",
+      "mustBeLessThan": "Less Than (<)",
+      "mustBeLessOrEqualTo": "Less Or Equal (≤)"
     },
     "type": {
       "label": "Type",
       "text": "Text",
       "library": "Library (Metric)",
       "sql": "SQL",
-      "custom": "Custom"
+      "preDefined": "Custom (pre-defined)",
+      "custom": "Custom (vendor-specific)"
     },
     "name": {
       "label": "Name",
@@ -915,6 +932,32 @@
     "implementation": {
       "label": "Implementation",
       "placeholder": "Vendor-specific configuration block"
+    },
+    "customQualityCheck": {
+      "label": "Custom quality check",
+      "placeholder": "Search by name or ID",
+      "idPlaceholder": "ID of the check",
+      "open": "Open the custom quality check",
+      "onlyOnProperty": "Only allowed on a property",
+      "arguments": "Arguments",
+      "argumentName": "Argument name",
+      "addArgument": "+ Add argument",
+      "removeArgument": "Remove argument {{argument}}",
+      "defaultValue": "{{value}} (default)",
+      "invalidYaml": "Not valid YAML: {{message}}",
+      "dimensionFromCheck": "{{dimension}} (from the check)",
+      "hasProblem": "This rule has a problem",
+      "problems_one": "{{count}} problem",
+      "problems_other": "{{count}} problems",
+      "problem": {
+        "required": "Required",
+        "unknownCheck": "This custom quality check is not defined in Entropy Data.",
+        "columnCheckOnSchema": "This custom quality check refers to the column, so use it on a property.",
+        "notANumber": "Must be a number.",
+        "notAnIdentifier": "Must be the name of one column or table.",
+        "undeclaredArgument": "{{check}} has no argument {{argument}}.",
+        "noExpectedResult": "Choose an operator: the custom quality check has no expected result."
+      }
     },
     "value": {
       "label": "Value",
@@ -1363,12 +1406,21 @@
       "no": "No",
       "qualityType": "Type: {{value}}",
       "qualityDimension": "Dimension: {{value}}",
+      "dimensionLabels": {
+        "accuracy": "Accuracy",
+        "completeness": "Completeness",
+        "conformity": "Conformity",
+        "consistency": "Consistency",
+        "coverage": "Coverage",
+        "timeliness": "Timeliness",
+        "uniqueness": "Uniqueness"
+      },
+      "dimensions": "Dimensions: {{value}}",
       "qualityMetric": "Metric: {{value}}",
       "mustBeGreaterThan": "Must be > {{value}}",
       "mustBeLessThan": "Must be < {{value}}",
       "mustBe": "Must be {{value}}",
       "qualityCheck": "Quality Check",
-      "dimensions": "Dimensions: {{value}}",
       "elementType": "Element Type: {{value}}",
       "distanceMetric": "Distance Metric: {{value}}",
       "normalized": "Normalized: {{value}}",
@@ -1391,6 +1443,9 @@
       "qualityScheduler": "Scheduler: {{value}}",
       "qualityUnit": "Unit: {{value}}",
       "qualityTags": "Tags: {{value}}",
+      "qualityCustomQualityCheck": "Custom quality check: {{value}}",
+      "qualityCheckArguments": "Arguments: <mono>{{value}}</mono>",
+      "qualityError": "Error: {{value}}",
       "mustNotBe": "Must not be {{value}}",
       "mustBeGreaterOrEqualTo": "Must be >= {{value}}",
       "mustBeLessOrEqualTo": "Must be <= {{value}}",
@@ -1610,6 +1665,7 @@
   "enumValues": {
     "add": "+ Add value",
     "remove": "Remove value",
+    "inherited": "Inherited from the linked definition",
     "value": {
       "placeholder": "Value"
     },

@@ -157,7 +157,17 @@
       "label": "Tags",
       "placeholder": "Tag hinzufügen..."
     },
-    "addMember": "+ Team-Mitglied hinzufügen"
+    "addMember": "+ Team-Mitglied hinzufügen",
+    "selector": {
+      "label": "Owner",
+      "placeholder": "Team auswählen...",
+      "search": "Teams durchsuchen...",
+      "noResults": "Keine Teams gefunden",
+      "unknown": "Dieses Team kannst du nicht zuweisen. Wähle ein Team aus der Liste.",
+      "managedHint": "Beschreibung, Tags und Mitglieder kommen vom ausgewählten Team.",
+      "overridesPresent": "Dieser Data Contract setzt eigene Team-Felder, deshalb werden sie unten angezeigt.",
+      "overrideFields": "Felder überschreiben"
+    }
   },
   "support": {
     "heading": "Support",
@@ -365,7 +375,11 @@
       "zoom": "Nutze das Mausrad zum Zoomen",
       "shortcutsPrefix": "Drücke",
       "shortcutsFit": "um die Ansicht anzupassen,",
-      "shortcutsLayout": "für automatisches Layout"
+      "shortcutsLayout": "für automatisches Layout",
+      "shortcutsUndo": "zum Rückgängigmachen,",
+      "shortcutsRedo": "zum Wiederholen",
+      "undoKeys": "Strg/Cmd+Z",
+      "redoKeys": "Strg/Cmd+Umschalt+Z"
     },
     "coach": {
       "title": "Eine Beziehung zeichnen",
@@ -792,6 +806,8 @@
       "businessName": "Business Name",
       "qualifiedName": "Qualifizierter Name"
     },
+    "shared": "geteilt",
+    "sharedTooltip": "Geteilte Eigenschaft: eine Definition, die von mehreren Konzepten verwendet wird und daher unter jedem von ihnen erscheint",
     "linkedTo": "Verknüpft im Data Contract: {{properties}}",
     "search": "Suchen...",
     "loading": "Wird geladen...",
@@ -860,19 +876,20 @@
     "operator": {
       "label": "Operator",
       "placeholder": "Operator auswählen…",
-      "mustBe": "Muss sein (=)",
-      "mustNotBe": "Darf nicht sein (≠)",
-      "mustBeGreaterThan": "Muss größer sein als (>)",
-      "mustBeGreaterOrEqualTo": "Muss größer oder gleich sein (≥)",
-      "mustBeLessThan": "Muss kleiner sein als (<)",
-      "mustBeLessOrEqualTo": "Muss kleiner oder gleich sein (≤)"
+      "mustBe": "Ist gleich (=)",
+      "mustNotBe": "Ist ungleich (≠)",
+      "mustBeGreaterThan": "Größer als (>)",
+      "mustBeGreaterOrEqualTo": "Gleich oder größer als (≥)",
+      "mustBeLessThan": "Kleiner als (<)",
+      "mustBeLessOrEqualTo": "Gleich oder kleiner als (≤)"
     },
     "type": {
       "label": "Typ",
       "text": "Text",
       "library": "Library (Metrik)",
       "sql": "SQL",
-      "custom": "Benutzerdefiniert"
+      "preDefined": "Benutzerdefiniert (vordefiniert)",
+      "custom": "Benutzerdefiniert (herstellerspezifisch)"
     },
     "name": {
       "label": "Name",
@@ -915,6 +932,32 @@
     "implementation": {
       "label": "Implementierung",
       "placeholder": "Anbieterspezifischer Konfigurationsblock"
+    },
+    "customQualityCheck": {
+      "label": "Custom Quality Check",
+      "placeholder": "Nach Name oder ID suchen",
+      "idPlaceholder": "ID des Checks",
+      "open": "Custom Quality Check öffnen",
+      "onlyOnProperty": "Nur auf einer Eigenschaft erlaubt",
+      "arguments": "Argumente",
+      "argumentName": "Argumentname",
+      "addArgument": "+ Argument hinzufügen",
+      "removeArgument": "Argument {{argument}} entfernen",
+      "defaultValue": "{{value}} (Standard)",
+      "invalidYaml": "Kein gültiges YAML: {{message}}",
+      "dimensionFromCheck": "{{dimension}} (aus dem Check)",
+      "hasProblem": "Diese Regel hat ein Problem",
+      "problems_one": "{{count}} Problem",
+      "problems_other": "{{count}} Probleme",
+      "problem": {
+        "required": "Erforderlich",
+        "unknownCheck": "Dieser Custom Quality Check ist in Entropy Data nicht definiert.",
+        "columnCheckOnSchema": "Dieser Custom Quality Check bezieht sich auf die Spalte, verwende ihn also auf einer Eigenschaft.",
+        "notANumber": "Muss eine Zahl sein.",
+        "notAnIdentifier": "Muss der Name einer Spalte oder Tabelle sein.",
+        "undeclaredArgument": "{{check}} hat kein Argument {{argument}}.",
+        "noExpectedResult": "Wähle einen Operator: Der Custom Quality Check hat kein erwartetes Ergebnis."
+      }
     },
     "value": {
       "label": "Wert",
@@ -1363,12 +1406,21 @@
       "no": "Nein",
       "qualityType": "Typ: {{value}}",
       "qualityDimension": "Dimension: {{value}}",
+      "dimensionLabels": {
+        "accuracy": "Genauigkeit",
+        "completeness": "Vollständigkeit",
+        "conformity": "Konformität",
+        "consistency": "Konsistenz",
+        "coverage": "Abdeckung",
+        "timeliness": "Aktualität",
+        "uniqueness": "Eindeutigkeit"
+      },
+      "dimensions": "Dimensionen: {{value}}",
       "qualityMetric": "Metrik: {{value}}",
       "mustBeGreaterThan": "Muss > {{value}} sein",
       "mustBeLessThan": "Muss < {{value}} sein",
       "mustBe": "Muss {{value}} sein",
       "qualityCheck": "Qualitätsprüfung",
-      "dimensions": "Dimensionen: {{value}}",
       "elementType": "Elementtyp: {{value}}",
       "distanceMetric": "Distanzmetrik: {{value}}",
       "normalized": "Normalisiert: {{value}}",
@@ -1391,6 +1443,9 @@
       "qualityScheduler": "Scheduler: {{value}}",
       "qualityUnit": "Einheit: {{value}}",
       "qualityTags": "Tags: {{value}}",
+      "qualityCustomQualityCheck": "Custom Quality Check: {{value}}",
+      "qualityCheckArguments": "Argumente: <mono>{{value}}</mono>",
+      "qualityError": "Fehler: {{value}}",
       "mustNotBe": "Darf nicht {{value}} sein",
       "mustBeGreaterOrEqualTo": "Muss >= {{value}} sein",
       "mustBeLessOrEqualTo": "Muss <= {{value}} sein",
@@ -1610,6 +1665,7 @@
   "enumValues": {
     "add": "+ Wert hinzufügen",
     "remove": "Wert entfernen",
+    "inherited": "Aus der verknüpften Definition übernommen",
     "value": {
       "placeholder": "Wert"
     },

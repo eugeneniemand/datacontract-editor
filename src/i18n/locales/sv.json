@@ -157,7 +157,17 @@
       "label": "Tags",
       "placeholder": "Lägg till en Tag..."
     },
-    "addMember": "+ Lägg till teammedlem"
+    "addMember": "+ Lägg till teammedlem",
+    "selector": {
+      "label": "Ägare",
+      "placeholder": "Välj ett team...",
+      "search": "Sök team...",
+      "noResults": "Inga team hittades",
+      "unknown": "Det här är inte ett team som du kan tilldela. Välj ett team i listan.",
+      "managedHint": "Beskrivning, taggar och medlemmar hämtas från det valda teamet.",
+      "overridesPresent": "Det här datakontraktet anger egna teamfält, därför visas de nedan.",
+      "overrideFields": "Åsidosätt fält"
+    }
   },
   "support": {
     "heading": "Support",
@@ -365,7 +375,11 @@
       "zoom": "Använd mushjulet för att zooma",
       "shortcutsPrefix": "Tryck",
       "shortcutsFit": "för att anpassa vyn,",
-      "shortcutsLayout": "för automatisk layout"
+      "shortcutsLayout": "för automatisk layout",
+      "shortcutsUndo": "för att ångra,",
+      "shortcutsRedo": "för att göra om",
+      "undoKeys": "Ctrl/Cmd+Z",
+      "redoKeys": "Ctrl/Cmd+Skift+Z"
     },
     "coach": {
       "title": "Rita en relation",
@@ -792,6 +806,8 @@
       "businessName": "Affärsnamn",
       "qualifiedName": "Kvalificerat namn"
     },
+    "shared": "delad",
+    "sharedTooltip": "Delad egenskap: en definition som används av flera koncept och därför visas under vart och ett av dem",
     "linkedTo": "Länkad i Data Contract: {{properties}}",
     "search": "Sök...",
     "loading": "Laddar...",
@@ -872,7 +888,8 @@
       "text": "Text",
       "library": "Bibliotek (mått)",
       "sql": "SQL",
-      "custom": "Anpassad"
+      "preDefined": "Anpassad (fördefinierad)",
+      "custom": "Anpassad (leverantörsspecifik)"
     },
     "name": {
       "label": "Namn",
@@ -915,6 +932,32 @@
     "implementation": {
       "label": "Implementation",
       "placeholder": "Leverantörsspecifikt konfigurationsblock"
+    },
+    "customQualityCheck": {
+      "label": "Custom Quality Check",
+      "placeholder": "Sök efter namn eller ID",
+      "idPlaceholder": "Kontrollens ID",
+      "open": "Öppna Custom Quality Check",
+      "onlyOnProperty": "Endast tillåten på en egenskap",
+      "arguments": "Argument",
+      "argumentName": "Argumentnamn",
+      "addArgument": "+ Lägg till argument",
+      "removeArgument": "Ta bort argumentet {{argument}}",
+      "defaultValue": "{{value}} (standard)",
+      "invalidYaml": "Ogiltig YAML: {{message}}",
+      "dimensionFromCheck": "{{dimension}} (från kontrollen)",
+      "hasProblem": "Den här regeln har ett problem",
+      "problems_one": "{{count}} problem",
+      "problems_other": "{{count}} problem",
+      "problem": {
+        "required": "Obligatorisk",
+        "unknownCheck": "Den här Custom Quality Check är inte definierad i Entropy Data.",
+        "columnCheckOnSchema": "Den här Custom Quality Check refererar till kolumnen, så använd den på en egenskap.",
+        "notANumber": "Måste vara ett tal.",
+        "notAnIdentifier": "Måste vara namnet på en kolumn eller tabell.",
+        "undeclaredArgument": "{{check}} har inget argument {{argument}}.",
+        "noExpectedResult": "Välj en operator: Custom Quality Check har inget förväntat resultat."
+      }
     },
     "value": {
       "label": "Värde",
@@ -1363,12 +1406,21 @@
       "no": "Nej",
       "qualityType": "Typ: {{value}}",
       "qualityDimension": "Dimension: {{value}}",
+      "dimensionLabels": {
+        "accuracy": "Noggrannhet",
+        "completeness": "Fullständighet",
+        "conformity": "Överensstämmelse",
+        "consistency": "Konsekvens",
+        "coverage": "Täckning",
+        "timeliness": "Aktualitet",
+        "uniqueness": "Unikhet"
+      },
+      "dimensions": "Dimensioner: {{value}}",
       "qualityMetric": "Mått: {{value}}",
       "mustBeGreaterThan": "Måste vara > {{value}}",
       "mustBeLessThan": "Måste vara < {{value}}",
       "mustBe": "Måste vara {{value}}",
       "qualityCheck": "Kvalitetskontroll",
-      "dimensions": "Dimensioner: {{value}}",
       "elementType": "Elementtyp: {{value}}",
       "distanceMetric": "Avståndsmått: {{value}}",
       "normalized": "Normaliserad: {{value}}",
@@ -1391,6 +1443,9 @@
       "qualityScheduler": "Schemaläggare: {{value}}",
       "qualityUnit": "Enhet: {{value}}",
       "qualityTags": "Tags: {{value}}",
+      "qualityCustomQualityCheck": "Custom Quality Check: {{value}}",
+      "qualityCheckArguments": "Argument: <mono>{{value}}</mono>",
+      "qualityError": "Fel: {{value}}",
       "mustNotBe": "Får inte vara {{value}}",
       "mustBeGreaterOrEqualTo": "Måste vara >= {{value}}",
       "mustBeLessOrEqualTo": "Måste vara <= {{value}}",
@@ -1610,6 +1665,7 @@
   "enumValues": {
     "add": "+ Lägg till värde",
     "remove": "Ta bort värde",
+    "inherited": "Ärvd från den länkade definitionen",
     "value": {
       "placeholder": "Värde"
     },

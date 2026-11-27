@@ -23,6 +23,8 @@ import Tooltip from '../ui/Tooltip.jsx';
 import {SparkleButton} from '../../ai/index.js';
 import {useEditorStore} from '../../store.js';
 import {getSchemaEnumValues} from '../../lib/schemaEnumExtractor.js';
+import {logicalTypeUpdates} from '../../lib/logicalTypeUpdates.js';
+import {countCustomQualityCheckProblems} from '../../utils/customQualityChecks.js';
 import {StableIdAdvancedSection} from '../ui/StableIdField.jsx';
 import {useCustomization, useIsPropertyHidden, useStandardPropertyOverride} from '../../hooks/useCustomization.js';
 import {CustomContentAfter, CustomSections, UngroupedCustomProperties} from '../ui/CustomSection.jsx';
@@ -43,16 +45,24 @@ const countFilled = (values) => values.filter((v) => {
 }).length;
 
 // Section header label with a badge showing how many fields are filled
-const SectionLabel = ({ label, count }) => (
-  <span className="flex items-center gap-1.5">
-    <span>{label}</span>
-    {count > 0 && (
-      <span className="rounded-full bg-indigo-100 px-1.5 text-[10px] font-semibold leading-4 text-indigo-700">{count}</span>
-    )}
-  </span>
-);
+const SectionLabel = ({ label, count, problemCount = 0 }) => {
+  const { t } = useTranslation();
+  return (
+    <span className="flex items-center gap-1.5">
+      <span>{label}</span>
+      {count > 0 && (
+        <span className="rounded-full bg-indigo-100 px-1.5 text-[10px] font-semibold leading-4 text-indigo-700">{count}</span>
+      )}
+      {problemCount > 0 && (
+        <span className="rounded-full bg-red-100 px-1.5 text-[10px] font-semibold leading-4 text-red-700">
+          {t('quality.customQualityCheck.problems', { count: problemCount })}
+        </span>
+      )}
+    </span>
+  );
+};
 
-const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focusNonce, focusRelationshipTo, siblingIds = [] }) => {
+const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focusSection, focusNonce, focusRelationshipTo, siblingIds = [] }) => {
   const { t } = useTranslation();
   const relationshipsSectionRef = useRef(null);
   const [relationshipsHighlight, setRelationshipsHighlight] = useState(false);
@@ -352,10 +362,12 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
               {/* Property Name */}
               {!isNameHidden && (
                 <ValidatedInput
+                  key={propertyPath}
                   name="propertyName"
                   label={nameOverride?.title || t('diagram.field.propertyName.label')}
                   value={property.name || ''}
                   onChange={(e) => updateField('name', e.target.value)}
+                  commitOnBlur
                   required={nameOverride?.required ?? true}
                   tooltip={nameOverride?.description}
                   placeholder={nameOverride?.placeholder || "property_name"}
@@ -413,7 +425,7 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
                   propertyPath="logicalType"
                   context="property"
                   value={property.logicalType || ''}
-                  onChange={(value) => updateField('logicalType', value || undefined)}
+                  onChange={(value) => Object.entries(logicalTypeUpdates(property, value)).forEach(([field, fieldValue]) => updateField(field, fieldValue))}
                   label={logicalTypeOverride?.title || t('diagram.field.logicalType.label')}
                   placeholder={logicalTypeOverride?.placeholder}
                   required={logicalTypeOverride?.required ?? false}
@@ -444,7 +456,7 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
                   value={property.items?.logicalType || ''}
                   onChange={(value) => {
                     const items = property.items || {};
-                    updateField('items', { ...items, logicalType: value || undefined });
+                    updateField('items', { ...items, ...logicalTypeUpdates(items, value) });
                   }}
                   label={t('diagram.field.arrayItemType.label')}
                   placeholder={t('diagram.field.arrayItemType.placeholder')}
@@ -459,7 +471,7 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
                     propertyPath="logicalType"
                     context="property"
                     value={property.map?.key?.logicalType || ''}
-                    onChange={(value) => updateField('map', { ...property.map, key: { ...property.map?.key, logicalType: value || undefined } })}
+                    onChange={(value) => updateField('map', { ...property.map, key: { ...property.map?.key, ...logicalTypeUpdates(property.map?.key, value) } })}
                     label={t('diagram.field.mapKeyType.label')}
                     fallbackOptions={['string', 'date', 'timestamp', 'time', 'number', 'integer', 'object', 'array', 'boolean']}
                   />
@@ -467,7 +479,7 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
                     propertyPath="logicalType"
                     context="property"
                     value={property.map?.value?.logicalType || ''}
-                    onChange={(value) => updateField('map', { ...property.map, value: { ...property.map?.value, logicalType: value || undefined } })}
+                    onChange={(value) => updateField('map', { ...property.map, value: { ...property.map?.value, ...logicalTypeUpdates(property.map?.value, value) } })}
                     label={t('diagram.field.mapValueType.label')}
                     fallbackOptions={['string', 'date', 'timestamp', 'time', 'number', 'integer', 'object', 'array', 'boolean']}
                   />
@@ -1221,7 +1233,7 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
                 />
               </DisclosureButton>
               <DisclosurePanel className="px-2 pt-2 pb-1 text-xs text-gray-500 space-y-2">
-                <EnumValuesEditor value={property.enum} onChange={(value) => updateField('enum', value)} />
+                <EnumValuesEditor value={property.enum} onChange={(value) => updateField('enum', value)} inherited={definitionData?.enum} />
               </DisclosurePanel>
             </>
           )}
@@ -1447,7 +1459,11 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
         {({ open }) => (
           <>
             <DisclosureButton className="flex w-full items-center justify-between rounded bg-gray-50 px-2 py-1 text-left text-xs font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500/75">
-              <SectionLabel label={t('diagram.section.dataQuality')} count={sectionCounts.dataQuality} />
+              <SectionLabel
+                label={t('diagram.section.dataQuality')}
+                count={sectionCounts.dataQuality}
+                problemCount={countCustomQualityCheckProblems(property.quality, editorConfig?.customQualityChecks, 'property')}
+              />
               <ChevronRightIcon
                 className={`h-3 w-3 text-gray-500 transition-transform ${open ? 'rotate-90' : ''}`}
               />
@@ -1457,6 +1473,9 @@ const PropertyDetailsPanel = ({ property, onUpdate, onDelete, focusSection, focu
                 value={property.quality}
                 onChange={(value) => updateField('quality', value)}
                 context="property"
+                logicalType={property.logicalType}
+                columnName={property.name}
+                showProblemCount={false}
               />
             </DisclosurePanel>
           </>
